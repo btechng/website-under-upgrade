@@ -1,0 +1,1563 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AnalytixLive — Data Intelligence Platform</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #060b14;
+        --surface: #0d1626;
+        --surface2: #111e35;
+        --border: rgba(0, 180, 255, 0.12);
+        --accent: #00b4ff;
+        --accent2: #00ffc8;
+        --accent3: #ff6b35;
+        --gold: #f5c842;
+        --text: #e8f4ff;
+        --muted: #6b8aaa;
+        --glow: 0 0 40px rgba(0, 180, 255, 0.25);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+
+      /* BG */
+      .bg-grid {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background-image:
+          linear-gradient(rgba(0, 180, 255, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 180, 255, 0.04) 1px, transparent 1px);
+        background-size: 48px 48px;
+        pointer-events: none;
+      }
+      .bg-orb {
+        position: fixed;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        filter: blur(90px);
+        opacity: 0.18;
+        animation: orbFloat 12s ease-in-out infinite alternate;
+      }
+      .bg-orb.o1 {
+        width: 500px;
+        height: 500px;
+        background: #0050aa;
+        top: -100px;
+        left: -100px;
+      }
+      .bg-orb.o2 {
+        width: 400px;
+        height: 400px;
+        background: #00b4ff;
+        bottom: 10%;
+        right: -80px;
+        animation-delay: -4s;
+      }
+      .bg-orb.o3 {
+        width: 300px;
+        height: 300px;
+        background: #00ffc8;
+        top: 50%;
+        left: 30%;
+        animation-delay: -8s;
+        opacity: 0.1;
+      }
+      @keyframes orbFloat {
+        from {
+          transform: translate(0, 0) scale(1);
+        }
+        to {
+          transform: translate(30px, 30px) scale(1.1);
+        }
+      }
+
+      /* ── UPGRADE BANNER ── */
+      .upgrade-banner {
+        position: relative;
+        z-index: 10;
+        background: linear-gradient(90deg, #0a1e3d, #0d2a50, #0a1e3d);
+        border-bottom: 1px solid rgba(0, 180, 255, 0.3);
+        overflow: hidden;
+      }
+      .banner-track {
+        display: flex;
+        gap: 3rem;
+        padding: 12px 0;
+        animation: scrollBanner 30s linear infinite;
+        white-space: nowrap;
+      }
+      @keyframes scrollBanner {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      .banner-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+      .banner-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent2);
+        flex-shrink: 0;
+      }
+
+      /* ── HERO — dashboard only ── */
+      .hero {
+        position: relative;
+        z-index: 1;
+        padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 5vw, 5rem);
+        max-width: 900px;
+        margin: 0 auto;
+      }
+      .hero-visual {
+        position: relative;
+        animation: fadeUp 0.8s ease 0.1s both;
+      }
+      .float-badge {
+        position: absolute;
+        top: -14px;
+        right: -10px;
+        z-index: 2;
+        background: linear-gradient(135deg, var(--accent3), #ff9f43);
+        color: #fff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(255, 107, 53, 0.4);
+        animation: badgePop 1s ease 1s both;
+      }
+      @keyframes badgePop {
+        from {
+          transform: scale(0) rotate(-10deg);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1) rotate(0);
+          opacity: 1;
+        }
+      }
+
+      .dashboard-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow:
+          0 24px 80px rgba(0, 0, 0, 0.5),
+          var(--glow);
+      }
+      .dash-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: var(--surface2);
+        border-bottom: 1px solid var(--border);
+      }
+      .dash-dots {
+        display: flex;
+        gap: 6px;
+      }
+      .dash-dots span {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .dash-dots span:nth-child(1) {
+        background: #ff5f57;
+      }
+      .dash-dots span:nth-child(2) {
+        background: #febc2e;
+      }
+      .dash-dots span:nth-child(3) {
+        background: #28c840;
+      }
+      .dash-title {
+        font-size: 0.8rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .dash-badge {
+        background: rgba(0, 180, 255, 0.15);
+        color: var(--accent);
+        font-size: 0.7rem;
+        padding: 3px 8px;
+        border-radius: 4px;
+      }
+      .dash-body {
+        padding: 16px;
+      }
+      .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .kpi-card {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        text-align: center;
+      }
+      .kpi-val {
+        font-family: "Syne", sans-serif;
+        font-size: 1.3rem;
+        font-weight: 700;
+      }
+      .kpi-lbl {
+        font-size: 0.68rem;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .kpi-chg {
+        font-size: 0.72rem;
+        font-weight: 600;
+        margin-top: 3px;
+      }
+      .up {
+        color: var(--accent2);
+      }
+      .dn {
+        color: #ff5f57;
+      }
+
+      .chart-area {
+        margin-bottom: 14px;
+      }
+      .chart-label {
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 5px;
+        height: 80px;
+      }
+      .bar {
+        flex: 1;
+        border-radius: 4px 4px 0 0;
+        background: linear-gradient(
+          180deg,
+          var(--accent),
+          rgba(0, 180, 255, 0.3)
+        );
+        animation: barGrow 1s ease both;
+        transform-origin: bottom;
+      }
+      .bar:nth-child(2) {
+        background: linear-gradient(
+          180deg,
+          var(--accent2),
+          rgba(0, 255, 200, 0.3)
+        );
+        animation-delay: 0.1s;
+      }
+      .bar:nth-child(3) {
+        animation-delay: 0.2s;
+      }
+      .bar:nth-child(4) {
+        background: linear-gradient(
+          180deg,
+          var(--accent2),
+          rgba(0, 255, 200, 0.3)
+        );
+        animation-delay: 0.3s;
+      }
+      .bar:nth-child(5) {
+        animation-delay: 0.4s;
+      }
+      .bar:nth-child(6) {
+        background: linear-gradient(
+          180deg,
+          var(--accent2),
+          rgba(0, 255, 200, 0.3)
+        );
+        animation-delay: 0.5s;
+      }
+      .bar:nth-child(7) {
+        animation-delay: 0.6s;
+      }
+      @keyframes barGrow {
+        from {
+          transform: scaleY(0);
+        }
+        to {
+          transform: scaleY(1);
+        }
+      }
+
+      .mini-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .spark-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .spark-name {
+        font-size: 0.65rem;
+        color: var(--muted);
+        width: 40px;
+      }
+      .spark-bar-bg {
+        flex: 1;
+        height: 6px;
+        background: var(--bg);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .spark-fill {
+        height: 100%;
+        border-radius: 3px;
+        animation: fillBar 1.5s ease both;
+      }
+      @keyframes fillBar {
+        from {
+          width: 0;
+        }
+      }
+      .spark-pct {
+        font-size: 0.65rem;
+        font-weight: 600;
+        width: 30px;
+        text-align: right;
+      }
+
+      /* ── STATS ── */
+      .stats-section {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+      .stat-card {
+        background: var(--bg);
+        padding: 2rem 1.5rem;
+        text-align: center;
+      }
+      .stat-num {
+        font-family: "Syne", sans-serif;
+        font-size: 2.4rem;
+        font-weight: 800;
+        color: var(--accent);
+      }
+      .stat-desc {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      /* ── TOOLS ── */
+      .section {
+        position: relative;
+        z-index: 1;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 5vw, 5rem);
+      }
+      .section-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--accent2);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 0.8rem;
+      }
+      .section-tag::before {
+        content: "";
+        width: 20px;
+        height: 2px;
+        background: var(--accent2);
+      }
+      .section-title {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(1.8rem, 3vw, 2.8rem);
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.8rem;
+      }
+      .section-sub {
+        color: var(--muted);
+        font-size: 1rem;
+        max-width: 560px;
+        line-height: 1.65;
+      }
+
+      .tools-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        margin-top: 3rem;
+      }
+      .tool-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 2rem;
+        transition:
+          transform 0.3s,
+          border-color 0.3s,
+          box-shadow 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .tool-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 180, 255, 0.04),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .tool-card:hover {
+        transform: translateY(-6px);
+        border-color: rgba(0, 180, 255, 0.3);
+        box-shadow: var(--glow);
+      }
+      .tool-card:hover::before {
+        opacity: 1;
+      }
+      .tool-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 1.6rem;
+        margin-bottom: 1.2rem;
+      }
+      .ti-excel {
+        background: rgba(16, 124, 16, 0.2);
+      }
+      .ti-mysql {
+        background: rgba(0, 119, 170, 0.2);
+      }
+      .ti-pbi {
+        background: rgba(245, 193, 0, 0.2);
+      }
+      .tool-name {
+        font-family: "Syne", sans-serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .tool-desc {
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.6;
+        margin-bottom: 1.2rem;
+      }
+      .tool-features {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+      .tool-features li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.82rem;
+        color: #9ab;
+      }
+      .tool-features li::before {
+        content: "✓";
+        color: var(--accent2);
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      /* ── PBI FULL WIDTH ── */
+      .pbi-section {
+        position: relative;
+        z-index: 1;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+      .pbi-inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 5vw, 5rem);
+      }
+      .pbi-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+      }
+      .live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(0, 255, 200, 0.1);
+        border: 1px solid rgba(0, 255, 200, 0.25);
+        padding: 5px 12px;
+        border-radius: 100px;
+        font-size: 0.75rem;
+        color: var(--accent2);
+        font-weight: 600;
+        margin-bottom: 1rem;
+      }
+      .pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent2);
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(0, 255, 200, 0.5);
+        }
+        50% {
+          box-shadow: 0 0 0 6px rgba(0, 255, 200, 0);
+        }
+      }
+
+      .pbi-visuals {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .pbi-tile {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        overflow: hidden;
+        transition:
+          border-color 0.3s,
+          box-shadow 0.3s;
+      }
+      .pbi-tile:hover {
+        border-color: rgba(0, 180, 255, 0.3);
+        box-shadow: var(--glow);
+      }
+      .pbi-tile.wide {
+        grid-column: 1 / -1;
+      }
+      .pbi-tile.half {
+        grid-column: span 1;
+      }
+      .pbi-tile-title {
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-bottom: 10px;
+        font-weight: 500;
+      }
+      .animated-line {
+        width: 100%;
+        height: 70px;
+      }
+      .animated-donut-small {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 90px;
+      }
+
+      .map-placeholder {
+        height: 110px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0a1e3d, #0d2a50);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .map-dot {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: mapPulse 2s ease-in-out infinite;
+      }
+      .map-dot::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 1px solid var(--accent);
+        animation: mapRipple 2s ease-in-out infinite;
+      }
+      @keyframes mapPulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+      @keyframes mapRipple {
+        from {
+          transform: scale(1);
+          opacity: 0.8;
+        }
+        to {
+          transform: scale(2.5);
+          opacity: 0;
+        }
+      }
+      .map-dot.d1 {
+        top: 30%;
+        left: 20%;
+      }
+      .map-dot.d2 {
+        top: 50%;
+        left: 45%;
+        animation-delay: 0.7s;
+        background: var(--accent2);
+      }
+      .map-dot.d2::after {
+        border-color: var(--accent2);
+      }
+      .map-dot.d3 {
+        top: 25%;
+        left: 70%;
+        animation-delay: 1.3s;
+      }
+      .map-dot.d4 {
+        top: 65%;
+        left: 60%;
+        animation-delay: 0.4s;
+        background: var(--gold);
+      }
+      .map-dot.d4::after {
+        border-color: var(--gold);
+      }
+      .map-dot.d5 {
+        top: 70%;
+        left: 30%;
+        animation-delay: 1s;
+        background: var(--accent3);
+      }
+      .map-dot.d5::after {
+        border-color: var(--accent3);
+      }
+      .map-label {
+        font-size: 0.75rem;
+        color: var(--muted);
+        z-index: 2;
+      }
+
+      .sparkline-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        justify-content: center;
+      }
+
+      /* ── UPGRADE CARD (no text, just credit) ── */
+      .upgrade-section {
+        position: relative;
+        z-index: 1;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 5vw, 5rem);
+      }
+      .upgrade-card {
+        background: linear-gradient(
+          135deg,
+          #0a1e3d 0%,
+          #091529 50%,
+          #0d2440 100%
+        );
+        border: 1px solid rgba(0, 180, 255, 0.25);
+        border-radius: 24px;
+        overflow: hidden;
+        position: relative;
+        padding: 2rem 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+      }
+      .upgrade-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          var(--accent),
+          var(--accent2),
+          var(--accent3),
+          var(--gold)
+        );
+      }
+      .upgrade-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .upgrade-icon {
+        font-size: 2.2rem;
+      }
+      .upgrade-title-sm {
+        font-family: "Syne", sans-serif;
+        font-size: 1.3rem;
+        font-weight: 800;
+      }
+      .upgrade-title-sm span {
+        color: var(--accent);
+      }
+      .upgrade-sub {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .techsixtus-credit {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid rgba(245, 200, 66, 0.2);
+        background: rgba(245, 200, 66, 0.05);
+        padding: 12px 20px;
+        border-radius: 10px;
+      }
+      .ts-label {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .ts-name {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: var(--gold);
+      }
+
+      /* ── SIMPLE FOOTER ── */
+      footer {
+        position: relative;
+        z-index: 1;
+        border-top: 1px solid var(--border);
+        padding: 1.5rem clamp(1.5rem, 5vw, 5rem);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface);
+      }
+      .footer-copy {
+        font-size: 0.82rem;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      /* ANIMATIONS */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .line-path {
+        stroke-dasharray: 400;
+        stroke-dashoffset: 400;
+        animation: drawLine 2s ease forwards;
+      }
+      @keyframes drawLine {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 900px) {
+        .pbi-visuals {
+          grid-template-columns: 1fr 1fr;
+        }
+        .tools-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .stats-section {
+          grid-template-columns: 1fr 1fr;
+        }
+        .pbi-tile.wide {
+          grid-column: 1 / -1;
+        }
+      }
+      @media (max-width: 580px) {
+        .pbi-visuals {
+          grid-template-columns: 1fr;
+        }
+        .tools-grid {
+          grid-template-columns: 1fr;
+        }
+        .stats-section {
+          grid-template-columns: 1fr 1fr;
+        }
+        .mini-row {
+          grid-template-columns: 1fr;
+        }
+        .kpi-row {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .upgrade-card {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+    <div class="bg-orb o1"></div>
+    <div class="bg-orb o2"></div>
+    <div class="bg-orb o3"></div>
+
+    <!-- Scrolling Banner -->
+    <div class="upgrade-banner">
+      <div class="banner-track">
+        <div class="banner-item">
+          <span class="banner-dot"></span> 🚀 AnalytixLive Website Upgrading —
+          By TechSixtus
+        </div>
+        <div class="banner-item">
+          <span class="banner-dot"></span> ⚡ Power BI Dashboards Now Active
+        </div>
+        <div class="banner-item">
+          <span class="banner-dot"></span> 📊 Excel · MySQL · Power BI
+          Integration
+        </div>
+        <div class="banner-item">
+          <span class="banner-dot"></span> 🌐 analytixlive.com.ng — Coming Soon
+        </div>
+        <div class="banner-item">
+          <span class="banner-dot"></span> 🔄 New Features Launching Q3 2025
+        </div>
+        <div class="banner-item">
+          <span class="banner-dot"></span> 🚀 AnalytixLive Website Upgrading —
+          By TechSixtus
+        </div>
+        <div class="banner-item">
+          <span class="banner-dot"></span> ⚡ Power BI Dashboards Now Active
+        </div>
+        <div class="banner-item">
+          <span class="banner-dot"></span> 📊 Excel · MySQL · Power BI
+          Integration
+        </div>
+        <div class="banner-item">
+          <span class="banner-dot"></span> 🌐 analytixlive.com.ng — Coming Soon
+        </div>
+        <div class="banner-item">
+          <span class="banner-dot"></span> 🔄 New Features Launching Q3 2025
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero: Dashboard Mockup Only -->
+    <section class="hero">
+      <div class="hero-visual">
+        <div class="float-badge">⚡ LIVE DATA</div>
+        <div class="dashboard-card">
+          <div class="dash-topbar">
+            <div class="dash-dots"><span></span><span></span><span></span></div>
+            <div class="dash-title">AnalytixLive · Power BI Dashboard</div>
+            <div class="dash-badge">● LIVE</div>
+          </div>
+          <div class="dash-body">
+            <div class="kpi-row">
+              <div class="kpi-card">
+                <div class="kpi-val" style="color: var(--accent)">₦2.4M</div>
+                <div class="kpi-lbl">Revenue</div>
+                <div class="kpi-chg up">▲ 18.4%</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-val" style="color: var(--accent2)">94.7%</div>
+                <div class="kpi-lbl">Accuracy</div>
+                <div class="kpi-chg up">▲ 3.1%</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-val" style="color: var(--gold)">1,284</div>
+                <div class="kpi-lbl">Reports</div>
+                <div class="kpi-chg dn">▼ 2.0%</div>
+              </div>
+            </div>
+            <div class="chart-area">
+              <div class="chart-label">Monthly Revenue Trend (₦K)</div>
+              <div class="bars">
+                <div class="bar" style="height: 45%"></div>
+                <div class="bar" style="height: 60%"></div>
+                <div class="bar" style="height: 40%"></div>
+                <div class="bar" style="height: 75%"></div>
+                <div class="bar" style="height: 55%"></div>
+                <div class="bar" style="height: 90%"></div>
+                <div class="bar" style="height: 70%"></div>
+              </div>
+            </div>
+            <div class="mini-row">
+              <div class="pbi-tile" style="padding: 12px">
+                <div class="pbi-tile-title">Data Sources</div>
+                <div class="animated-donut-small">
+                  <svg width="76" height="76" viewBox="0 0 76 76">
+                    <circle
+                      cx="38"
+                      cy="38"
+                      r="28"
+                      fill="none"
+                      stroke="var(--bg)"
+                      stroke-width="10"
+                    />
+                    <circle
+                      cx="38"
+                      cy="38"
+                      r="28"
+                      fill="none"
+                      stroke="var(--accent)"
+                      stroke-width="10"
+                      stroke-dasharray="60 116"
+                      stroke-dashoffset="-5"
+                      stroke-linecap="round"
+                    />
+                    <circle
+                      cx="38"
+                      cy="38"
+                      r="28"
+                      fill="none"
+                      stroke="var(--accent2)"
+                      stroke-width="10"
+                      stroke-dasharray="35 116"
+                      stroke-dashoffset="-70"
+                      stroke-linecap="round"
+                    />
+                    <circle
+                      cx="38"
+                      cy="38"
+                      r="28"
+                      fill="none"
+                      stroke="var(--gold)"
+                      stroke-width="10"
+                      stroke-dasharray="20 116"
+                      stroke-dashoffset="-108"
+                      stroke-linecap="round"
+                    />
+                    <text
+                      x="38"
+                      y="43"
+                      text-anchor="middle"
+                      fill="var(--text)"
+                      font-size="9"
+                      font-weight="700"
+                      font-family="Syne,sans-serif"
+                    >
+                      3 SRC
+                    </text>
+                  </svg>
+                </div>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  justify-content: center;
+                "
+              >
+                <div class="spark-item">
+                  <span class="spark-name">Excel</span>
+                  <div class="spark-bar-bg">
+                    <div
+                      class="spark-fill"
+                      style="background: var(--accent2); width: 65%"
+                    ></div>
+                  </div>
+                  <span class="spark-pct" style="color: var(--accent2)"
+                    >65%</span
+                  >
+                </div>
+                <div class="spark-item">
+                  <span class="spark-name">MySQL</span>
+                  <div class="spark-bar-bg">
+                    <div
+                      class="spark-fill"
+                      style="background: var(--accent); width: 45%"
+                    ></div>
+                  </div>
+                  <span class="spark-pct" style="color: var(--accent)"
+                    >45%</span
+                  >
+                </div>
+                <div class="spark-item">
+                  <span class="spark-name">PBI</span>
+                  <div class="spark-bar-bg">
+                    <div
+                      class="spark-fill"
+                      style="background: var(--gold); width: 80%"
+                    ></div>
+                  </div>
+                  <span class="spark-pct" style="color: var(--gold)">80%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats-section">
+      <div class="stat-card">
+        <div class="stat-num">250+</div>
+        <div class="stat-desc">Dashboards Delivered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color: var(--accent2)">98%</div>
+        <div class="stat-desc">Client Satisfaction</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color: var(--gold)">3</div>
+        <div class="stat-desc">Tools Integrated</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color: var(--accent3)">24/7</div>
+        <div class="stat-desc">Live Data Refresh</div>
+      </div>
+    </div>
+
+    <!-- Tools -->
+    <section class="section">
+      <div class="section-tag">Our Stack</div>
+      <h2 class="section-title">Powered by Industry-Leading<br />Data Tools</h2>
+      <p class="section-sub">
+        We combine the best analytics platforms to deliver insights that are
+        accurate, visual, and actionable.
+      </p>
+      <div class="tools-grid">
+        <div class="tool-card">
+          <div class="tool-icon ti-excel">
+            <svg width="30" height="30" viewBox="0 0 30 30">
+              <rect x="2" y="2" width="26" height="26" rx="4" fill="#107c10" />
+              <text
+                x="15"
+                y="21"
+                text-anchor="middle"
+                fill="white"
+                font-size="14"
+                font-weight="900"
+              >
+                X
+              </text>
+            </svg>
+          </div>
+          <div class="tool-name">Microsoft Excel</div>
+          <div class="tool-desc">
+            Powerful spreadsheet analytics, financial modelling, pivot tables,
+            and automated reporting workflows for your business data.
+          </div>
+          <ul class="tool-features">
+            <li>Advanced pivot tables & VLOOKUP</li>
+            <li>Dynamic charts & visualizations</li>
+            <li>Macro automation & VBA scripting</li>
+            <li>Data validation & cleaning</li>
+            <li>Financial modelling & forecasting</li>
+          </ul>
+        </div>
+        <div class="tool-card">
+          <div class="tool-icon ti-mysql">
+            <svg width="30" height="30" viewBox="0 0 30 30">
+              <rect x="2" y="2" width="26" height="26" rx="4" fill="#0077aa" />
+              <text
+                x="15"
+                y="21"
+                text-anchor="middle"
+                fill="white"
+                font-size="10"
+                font-weight="800"
+              >
+                SQL
+              </text>
+            </svg>
+          </div>
+          <div class="tool-name">MySQL Database</div>
+          <div class="tool-desc">
+            Scalable relational database management, complex query writing,
+            performance optimization, and seamless BI integration.
+          </div>
+          <ul class="tool-features">
+            <li>Complex joins & subqueries</li>
+            <li>Database design & normalization</li>
+            <li>Stored procedures & triggers</li>
+            <li>Performance tuning & indexing</li>
+            <li>ETL pipeline development</li>
+          </ul>
+        </div>
+        <div class="tool-card">
+          <div class="tool-icon ti-pbi">
+            <svg width="30" height="30" viewBox="0 0 30 30">
+              <rect x="2" y="2" width="26" height="26" rx="4" fill="#f5c100" />
+              <text
+                x="15"
+                y="21"
+                text-anchor="middle"
+                fill="#1a1a1a"
+                font-size="9"
+                font-weight="900"
+              >
+                PBI
+              </text>
+            </svg>
+          </div>
+          <div class="tool-name">Power BI</div>
+          <div class="tool-desc">
+            Interactive, real-time dashboards and business intelligence reports
+            that connect to all your data sources and update automatically.
+          </div>
+          <ul class="tool-features">
+            <li>Live interactive dashboards</li>
+            <li>DAX measures & calculations</li>
+            <li>Embedded report sharing</li>
+            <li>Real-time data refresh</li>
+            <li>Custom visual development</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PBI Visuals — full width, no text column -->
+    <div class="pbi-section">
+      <div class="pbi-inner">
+        <div class="pbi-header">
+          <div class="live-badge">
+            <span class="pulse-dot"></span> Live Power BI Visuals
+          </div>
+          <h2 class="section-title">
+            Real-Time Dashboards That
+            <span style="color: var(--accent)">Tell Stories</span>
+          </h2>
+        </div>
+
+        <div class="pbi-visuals">
+          <!-- Line chart -->
+          <div class="pbi-tile">
+            <div class="pbi-tile-title">📈 Sales Trend — Q1–Q4</div>
+            <svg
+              class="animated-line"
+              viewBox="0 0 200 70"
+              preserveAspectRatio="none"
+            >
+              <defs>
+                <linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00b4ff" stop-opacity=".4" />
+                  <stop offset="100%" stop-color="#00b4ff" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M0,60 L28,46 L56,52 L84,24 L112,34 L140,14 L168,22 L200,6"
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="2"
+                class="line-path"
+              />
+              <path
+                d="M0,60 L28,46 L56,52 L84,24 L112,34 L140,14 L168,22 L200,6 L200,70 L0,70 Z"
+                fill="url(#lg1)"
+              />
+            </svg>
+          </div>
+
+          <!-- Donut -->
+          <div class="pbi-tile">
+            <div class="pbi-tile-title">🍩 Revenue Mix</div>
+            <div class="animated-donut-small">
+              <svg width="90" height="90" viewBox="0 0 90 90">
+                <circle
+                  cx="45"
+                  cy="45"
+                  r="34"
+                  fill="none"
+                  stroke="var(--bg)"
+                  stroke-width="13"
+                />
+                <circle
+                  cx="45"
+                  cy="45"
+                  r="34"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="13"
+                  stroke-dasharray="80 133"
+                  stroke-dashoffset="-5"
+                  stroke-linecap="round"
+                >
+                  <animate
+                    attributeName="stroke-dasharray"
+                    from="0 213"
+                    to="80 133"
+                    dur="1.5s"
+                    fill="freeze"
+                  />
+                </circle>
+                <circle
+                  cx="45"
+                  cy="45"
+                  r="34"
+                  fill="none"
+                  stroke="var(--accent2)"
+                  stroke-width="13"
+                  stroke-dasharray="46 133"
+                  stroke-dashoffset="-90"
+                  stroke-linecap="round"
+                >
+                  <animate
+                    attributeName="stroke-dasharray"
+                    from="0 213"
+                    to="46 133"
+                    dur="1.5s"
+                    begin="0.3s"
+                    fill="freeze"
+                  />
+                </circle>
+                <circle
+                  cx="45"
+                  cy="45"
+                  r="34"
+                  fill="none"
+                  stroke="var(--gold)"
+                  stroke-width="13"
+                  stroke-dasharray="28 133"
+                  stroke-dashoffset="-140"
+                  stroke-linecap="round"
+                >
+                  <animate
+                    attributeName="stroke-dasharray"
+                    from="0 213"
+                    to="28 133"
+                    dur="1.5s"
+                    begin="0.5s"
+                    fill="freeze"
+                  />
+                </circle>
+                <text
+                  x="45"
+                  y="50"
+                  text-anchor="middle"
+                  fill="var(--text)"
+                  font-size="10"
+                  font-weight="700"
+                  font-family="Syne,sans-serif"
+                >
+                  Mix
+                </text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Gauge -->
+          <div class="pbi-tile">
+            <div class="pbi-tile-title">⚡ Performance Score</div>
+            <svg width="100%" height="90" viewBox="0 0 180 90">
+              <path
+                d="M20,80 A70,70 0 0,1 160,80"
+                fill="none"
+                stroke="rgba(255,255,255,.06)"
+                stroke-width="12"
+                stroke-linecap="round"
+              />
+              <path
+                d="M20,80 A70,70 0 0,1 160,80"
+                fill="none"
+                stroke="var(--accent2)"
+                stroke-width="12"
+                stroke-linecap="round"
+                stroke-dasharray="185"
+                stroke-dashoffset="44"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  from="220"
+                  to="44"
+                  dur="2s"
+                  fill="freeze"
+                />
+              </path>
+              <text
+                x="90"
+                y="72"
+                text-anchor="middle"
+                fill="var(--accent2)"
+                font-size="22"
+                font-weight="800"
+                font-family="Syne,sans-serif"
+              >
+                82%
+              </text>
+              <text
+                x="90"
+                y="86"
+                text-anchor="middle"
+                fill="var(--muted)"
+                font-size="8"
+              >
+                Overall Score
+              </text>
+            </svg>
+          </div>
+
+          <!-- Map — full width -->
+          <div class="pbi-tile wide">
+            <div class="pbi-tile-title">🗺️ Regional Performance — Nigeria</div>
+            <div class="map-placeholder">
+              <div class="map-dot d1"></div>
+              <div class="map-dot d2"></div>
+              <div class="map-dot d3"></div>
+              <div class="map-dot d4"></div>
+              <div class="map-dot d5"></div>
+              <span class="map-label">Interactive Regional Map</span>
+            </div>
+          </div>
+
+          <!-- Second line chart -->
+          <div class="pbi-tile">
+            <div class="pbi-tile-title">📉 Cost vs Budget</div>
+            <svg
+              class="animated-line"
+              viewBox="0 0 200 70"
+              preserveAspectRatio="none"
+            >
+              <defs>
+                <linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f5c842" stop-opacity=".35" />
+                  <stop offset="100%" stop-color="#f5c842" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M0,20 L28,35 L56,28 L84,50 L112,40 L140,58 L168,44 L200,62"
+                fill="none"
+                stroke="var(--gold)"
+                stroke-width="2"
+                stroke-dasharray="400"
+                stroke-dashoffset="400"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  from="400"
+                  to="0"
+                  dur="2s"
+                  begin="0.5s"
+                  fill="freeze"
+                />
+              </path>
+              <path
+                d="M0,20 L28,35 L56,28 L84,50 L112,40 L140,58 L168,44 L200,62 L200,70 L0,70 Z"
+                fill="url(#lg2)"
+              />
+              <!-- Budget line -->
+              <line
+                x1="0"
+                y1="35"
+                x2="200"
+                y2="35"
+                stroke="rgba(255,255,255,.12)"
+                stroke-width="1"
+                stroke-dasharray="6,4"
+              />
+            </svg>
+          </div>
+
+          <!-- Sparklines -->
+          <div class="pbi-tile">
+            <div class="pbi-tile-title">📋 Top KPIs</div>
+            <div class="sparkline-wrap">
+              <div class="spark-item">
+                <span class="spark-name">Growth</span>
+                <div class="spark-bar-bg">
+                  <div
+                    class="spark-fill"
+                    style="
+                      background: linear-gradient(
+                        90deg,
+                        var(--accent),
+                        var(--accent2)
+                      );
+                      width: 78%;
+                    "
+                  ></div>
+                </div>
+                <span class="spark-pct" style="color: var(--accent2)">78%</span>
+              </div>
+              <div class="spark-item">
+                <span class="spark-name">Reach</span>
+                <div class="spark-bar-bg">
+                  <div
+                    class="spark-fill"
+                    style="
+                      background: linear-gradient(90deg, var(--gold), #ff9f43);
+                      width: 62%;
+                    "
+                  ></div>
+                </div>
+                <span class="spark-pct" style="color: var(--gold)">62%</span>
+              </div>
+              <div class="spark-item">
+                <span class="spark-name">ROI</span>
+                <div class="spark-bar-bg">
+                  <div
+                    class="spark-fill"
+                    style="
+                      background: linear-gradient(
+                        90deg,
+                        var(--accent3),
+                        #ff9f43
+                      );
+                      width: 91%;
+                    "
+                  ></div>
+                </div>
+                <span class="spark-pct" style="color: var(--accent3)">91%</span>
+              </div>
+              <div class="spark-item">
+                <span class="spark-name">Churn</span>
+                <div class="spark-bar-bg">
+                  <div
+                    class="spark-fill"
+                    style="
+                      background: linear-gradient(90deg, #a78bfa, #7c3aed);
+                      width: 22%;
+                    "
+                  ></div>
+                </div>
+                <span class="spark-pct" style="color: #a78bfa">22%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade Credit Only -->
+    <div class="upgrade-section">
+      <div class="upgrade-card">
+        <div class="upgrade-left">
+          <div class="upgrade-icon">⚙️</div>
+          <div>
+            <div class="upgrade-title-sm">
+              AnalytixLive is Getting <span>A Major Upgrade</span>
+            </div>
+            <div class="upgrade-sub">
+              Full platform launching Q3 2025 · analytixlive.com.ng
+            </div>
+          </div>
+        </div>
+        <div class="techsixtus-credit">
+          <span style="font-size: 1.3rem">🛠️</span>
+          <div>
+            <div class="ts-label">Website being upgraded by</div>
+            <div class="ts-name">TechSixtus</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-copy">
+        © 2025 AnalytixLive · Built by
+        <span style="color: var(--gold); font-weight: 600">TechSixtus</span> ·
+        analytixlive.com.ng
+      </div>
+    </footer>
+
+    <script>
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) e.target.style.animationPlayState = "running";
+          });
+        },
+        { threshold: 0.2 },
+      );
+
+      document.querySelectorAll(".bar, .spark-fill").forEach((el) => {
+        el.style.animationPlayState = "paused";
+        observer.observe(el);
+      });
+
+      const counters = document.querySelectorAll(".stat-num");
+      const countObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting && !e.target.dataset.counted) {
+              e.target.dataset.counted = true;
+              const text = e.target.innerText;
+              const num = parseFloat(text.replace(/[^0-9.]/g, ""));
+              const suffix = text.replace(/[0-9.]/g, "");
+              if (!isNaN(num) && num > 0) {
+                let s = 0;
+                const step = num / (1500 / 16);
+                const t = setInterval(() => {
+                  s = Math.min(s + step, num);
+                  e.target.innerText =
+                    (Number.isInteger(num) ? Math.round(s) : s.toFixed(1)) +
+                    suffix;
+                  if (s >= num) clearInterval(t);
+                }, 16);
+              }
+            }
+          });
+        },
+        { threshold: 0.5 },
+      );
+      counters.forEach((c) => countObs.observe(c));
+    </script>
+  </body>
+</html>
